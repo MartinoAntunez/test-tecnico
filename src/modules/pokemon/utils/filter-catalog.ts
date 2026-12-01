@@ -1,7 +1,8 @@
 import type { PokemonCatalogEntry, PokemonFilters } from "../types";
 
 const DIACRITICS_PATTERN = /\p{Diacritic}/gu;
-
+const HYPHEN_PATTERN = /-/g;
+const WHITESPACE_PATTERN = /\s+/g;
 /**
  * Normaliza un texto para comparar: minúsculas, sin espacios en los extremos
  * y sin tildes (para que "Flabébé" se encuentre escribiendo "flabebe").
@@ -11,6 +12,8 @@ export function normalizeSearchTerm(value: string): string {
     .normalize("NFD")
     .replace(DIACRITICS_PATTERN, "")
     .toLocaleLowerCase("es")
+    .replace(HYPHEN_PATTERN, " ")
+    .replace(WHITESPACE_PATTERN, " ")
     .trim();
 }
 

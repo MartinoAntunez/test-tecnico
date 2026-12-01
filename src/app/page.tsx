@@ -1,5 +1,6 @@
 import { Info, MagnifyingGlass, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PokeballIcon } from "@/components/pokemon/pokeball-icon";
 import { PokemonFilters } from "@/components/pokemon/pokemon-filters";
 import { PokemonPagination } from "@/components/pokemon/pokemon-pagination";
@@ -21,10 +22,31 @@ type HomePageProps = {
 };
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const filters = parsePokemonSearchParams(await searchParams);
+  const rawParams = await searchParams;
+  const filters = parsePokemonSearchParams(rawParams);
   const result = await getPokemonListPage(filters);
 
   const { data, totalCount, page, pageCount, pageSize, generations } = result;
+
+  const hasInvalidGeneration =
+    rawParams.generation !== undefined &&
+    (filters.generationId === undefined ||
+      !generations.some(
+        (generation) => generation.id === filters.generationId,
+      ));
+
+  if (hasInvalidGeneration) {
+    const query = new URLSearchParams();
+
+    if (filters.name) {
+      query.set("name", filters.name);
+    }
+
+    const queryString = query.toString();
+
+    redirect(queryString ? `/?${queryString}` : "/");
+  }
+
   const firstItem = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastItem = Math.min(page * pageSize, totalCount);
 

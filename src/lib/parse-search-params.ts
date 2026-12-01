@@ -12,19 +12,20 @@ export type ParsedPokemonSearchParams = PokemonFilters & {
 };
 
 const MAX_NAME_LENGTH = 50;
+const NON_DIGIT_PATTERN = /\D/;
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
 function parsePositiveInteger(value: string | undefined): number | undefined {
-  if (!value) {
+  if (!value || NON_DIGIT_PATTERN.test(value)) {
     return;
   }
 
-  const parsed = Number.parseInt(value, 10);
+  const parsed = Number(value);
 
-  if (!Number.isInteger(parsed) || parsed < 1) {
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
     return;
   }
 
@@ -33,7 +34,7 @@ function parsePositiveInteger(value: string | undefined): number | undefined {
 
 /**
  * Convierte los `searchParams` de Next.js en filtros tipados y validados.
- * Cualquier valor inválido cae en un default seguro (página 1, sin filtro).
+ * Los valores con formato inválido caen en un default seguro.
  */
 export function parsePokemonSearchParams(
   params: PokemonSearchParams,

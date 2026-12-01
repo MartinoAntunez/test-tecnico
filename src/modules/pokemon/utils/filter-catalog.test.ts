@@ -33,11 +33,22 @@ const catalog: PokemonCatalogEntry[] = [
     generationId: 6,
     generationName: "generation-vi",
   },
+  {
+    id: 122,
+    name: "mr-mime",
+    generationId: 1,
+    generationName: "generation-i",
+  },
 ];
 
 describe("normalizeSearchTerm", () => {
   it("pasa a minúsculas, quita tildes y recorta espacios", () => {
     expect(normalizeSearchTerm("  Flabébé ")).toBe("flabebe");
+  });
+
+  it("normaliza guiones y espacios múltiples", () => {
+    expect(normalizeSearchTerm("MR-MIME")).toBe("mr mime");
+    expect(normalizeSearchTerm("  Mr   Mime  ")).toBe("mr mime");
   });
 });
 
@@ -78,6 +89,7 @@ describe("filterCatalog", () => {
       "bulbasaur",
       "pikachu",
       "eevee",
+      "mr-mime",
     ]);
   });
 
@@ -93,5 +105,33 @@ describe("filterCatalog", () => {
     expect(
       filterCatalog(catalog, { name: "mewtwo", generationId: undefined }),
     ).toEqual([]);
+  });
+
+  it("encuentra nombres compuestos con espacios y guiones", () => {
+    const searches = ["MR MIME", "mr-mime", "Mr   Mime"];
+
+    for (const name of searches) {
+      const result = filterCatalog(catalog, {
+        name,
+        generationId: undefined,
+      });
+
+      expect(result.map((entry) => entry.name)).toEqual(["mr-mime"]);
+    }
+  });
+
+  it("combina nombres compuestos con el filtro de generación", () => {
+    const result = filterCatalog(catalog, {
+      name: "MR MIME",
+      generationId: 1,
+    });
+
+    const noMatch = filterCatalog(catalog, {
+      name: "MR MIME",
+      generationId: 2,
+    });
+
+    expect(result.map((entry) => entry.name)).toEqual(["mr-mime"]);
+    expect(noMatch).toEqual([]);
   });
 });

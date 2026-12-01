@@ -27,10 +27,50 @@ describe("parsePokemonSearchParams", () => {
       }),
     ).toEqual({ page: 1, name: "pikachu", generationId: undefined });
 
-    expect(parsePokemonSearchParams({ page: "0" })).toMatchObject({ page: 1 });
-    expect(parsePokemonSearchParams({ page: "2.5" })).toMatchObject({
-      page: 2,
+    expect(parsePokemonSearchParams({ page: "0" })).toMatchObject({
+      page: 1,
     });
+
+    expect(parsePokemonSearchParams({ page: "2.5" })).toMatchObject({
+      page: 1,
+    });
+  });
+
+  it("rechaza páginas con formatos numéricos inválidos", () => {
+    const invalidPages = [
+      "-1",
+      "2abc",
+      "2.5",
+      "1e3",
+      "0x10",
+      "Infinity",
+      "9007199254740992",
+      "",
+      "  ",
+    ];
+
+    for (const page of invalidPages) {
+      expect(parsePokemonSearchParams({ page }).page).toBe(1);
+    }
+  });
+
+  it("rechaza generaciones con formatos inválidos", () => {
+    const invalidGenerations = [
+      "0",
+      "-1",
+      "2abc",
+      "2.5",
+      "1e3",
+      "abc",
+      "9007199254740992",
+      "",
+    ];
+
+    for (const generation of invalidGenerations) {
+      expect(
+        parsePokemonSearchParams({ generation }).generationId,
+      ).toBeUndefined();
+    }
   });
 
   it("toma el primer valor cuando el parámetro se repite", () => {
